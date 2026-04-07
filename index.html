@@ -64,6 +64,18 @@
       align-items: center;
     }
 
+    .date-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.date-context {
+  font-size: 14px;
+  color: #6b4f3a;
+  font-style: italic;
+}
+
     input[type="date"] {
       border: none;
       background: transparent;
@@ -214,10 +226,13 @@
 
   <textarea id="message" placeholder="Dear me..."></textarea>
 
-  <div class="footer">
+ <div class="footer">
+  <div class="date-wrapper">
+    <span class="date-context">Send this Letter back to you at =</span>
     <input type="date" id="date"/>
-    <button id="openModal">Seal the Letter</button>
   </div>
+  <button id="openModal">Seal the Letter</button>
+</div>
 
   <div class="signature">— from the past</div>
 </div>
