@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Future Self Letter</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: url('flower.jpg') no-repeat center/cover;
+      font-family: 'Playfair Display', serif;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(60, 40, 20, 0.35);
+      backdrop-filter: blur(2px);
+    }
+
+    .container {
+      position: relative;
+      width: 90%;
+      max-width: 700px;
+      padding: 40px;
+      border-radius: 12px;
+      background: url('vintage-bg.jpg') no-repeat center/cover;
+      background-color: #fdf5e6;
+      border: 1px solid rgba(120, 90, 40, 0.4);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+
+    h1 { color: #4a3728; margin-bottom: 10px; }
+    .subtitle { font-size: 14px; margin-bottom: 25px; color: #6b4f3a; font-style: italic; }
+
+    textarea {
+      width: 100%;
+      height: 200px;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: 'Caveat', cursive;
+      font-size: 24px;
+      line-height: 1.6;
+      color: #3d2b1f;
+      border-bottom: 2px dashed rgba(120, 90, 40, 0.4);
+      resize: none;
+    }
+
+    .footer {
+      margin-top: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    input[type="date"] {
+      border: none;
+      background: transparent;
+      font-family: 'Playfair Display', serif;
+      border-bottom: 1px solid rgba(120, 90, 40, 0.4);
+      color: #4a3728;
+      padding: 5px;
+      outline: none;
+    }
+
+    button {
+      padding: 10px 25px;
+      background: #6b4f3a;
+      color: #fff8dc;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: 'Playfair Display', serif;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    button:hover {
+      background: #4a3728;
+      transform: translateY(-2px);
+    }
+
+    .signature {
+      margin-top: 30px;
+      text-align: right;
+      font-family: 'Caveat', cursive;
+      font-size: 22px;
+      color: #4a3728;
+    }
+
+    /* MODAL */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(40, 25, 10, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 100;
+    }
+
+    .modal.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-content {
+      background: rgba(255, 248, 220, 0.98);
+      padding: 40px;
+      border-radius: 15px;
+      text-align: center;
+      width: 90%;
+      max-width: 450px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      position: relative;
+    }
+
+    #success-view { display: none; }
+    .modal-content.success #input-view { display: none; }
+    .modal-content.success #success-view { display: block; animation: fadeIn 0.5s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-content h2 { color: #4a3728; font-size: 28px; margin-bottom: 10px; }
+    .modal-content p { color: #6b4f3a; margin-bottom: 5px; }
+
+    .modal-content input {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-bottom: 2px dashed rgba(120, 90, 40, 0.4);
+      background: transparent;
+      margin: 25px 0;
+      font-family: 'Caveat', cursive;
+      font-size: 22px;
+      text-align: center;
+      outline: none;
+    }
+
+    .date-highlight {
+      display: block;
+      margin-top: 15px;
+      font-family: 'Caveat', cursive;
+      font-size: 26px;
+      color: #8b0000;
+      font-weight: 600;
+    }
+
+    /* TOAST STYLING */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #fdf5e6;
+      color: #4a3728;
+      padding: 15px 30px;
+      border-radius: 4px;
+      border: 1px solid rgba(120, 90, 40, 0.4);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 16px;
+      margin-bottom: 10px;
+      opacity: 0;
+      transform: translateY(-20px);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast::before {
+      content: '✉';
+      font-size: 20px;
+      color: #6b4f3a;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="toast-container" class="toast-container"></div>
+
+<div class="container">
+  <h1>To My Future Self</h1>
+  <p class="subtitle">Write something your future self deserves to hear.</p>
+
+  <textarea id="message" placeholder="Dear me..."></textarea>
+
+  <div class="footer">
+    <input type="date" id="date"/>
+    <button id="openModal">Seal the Letter</button>
+  </div>
+
+  <div class="signature">— from the past</div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-content" id="modal-container">
+    <div id="input-view">
+      <h2>Send this to yourself later</h2>
+      <p>Enter your email</p>
+      <input type="email" id="email" placeholder="your@email.com"/>
+      <button id="send">Send it later</button>
+    </div>
+
+    <div id="success-view">
+      <h2>Letter Sealed.</h2>
+      <p>We will throw the letter back to you at</p>
+      <span class="date-highlight" id="display-date"></span>
+      <button onclick="location.reload()" style="margin-top: 25px;">Write another</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, addDoc, collection } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDIDdC7qzELrOebVwAYzFzyROGsyEWlE-Y",
+  authDomain: "future-self-letters.firebaseapp.com",
+  projectId: "future-self-letters",
+  storageBucket: "future-self-letters.firebasestorage.app",
+  messagingSenderId: "421661474310",
+  appId: "1:421661474310:web:9ea3aa7c3515b44e078d87"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const modal = document.getElementById("modal");
+const modalContainer = document.getElementById("modal-container");
+const displayDate = document.getElementById("display-date");
+
+// --- TOAST FUNCTION ---
+function showToast(message) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerText = message;
+  
+  container.appendChild(toast);
+  setTimeout(() => toast.classList.add('show'), 10);
+  
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => toast.remove(), 400);
+  }, 3000);
+}
+
+// --- UI Logic ---
+document.getElementById("openModal").onclick = () => {
+  const msg = document.getElementById("message").value;
+  const dt = document.getElementById("date").value;
+  
+  if (!msg) {
+    showToast("The page is blank... write something first.");
+    return;
+  }
+  if (!dt) {
+    showToast("When should we deliver this?");
+    return;
+  }
+  modal.classList.add("active");
+};
+
+modal.onclick = (e) => {
+  if (e.target === modal && !modalContainer.classList.contains('success')) {
+    modal.classList.remove("active");
+  }
+};
+
+// --- DATABASE SAVE ---
+document.getElementById("send").onclick = async () => {
+  const email = document.getElementById("email").value;
+  const message = document.getElementById("message").value;
+  const date = document.getElementById("date").value;
+
+  if (!email) {
+    showToast("We need an address to find you.");
+    return;
+  }
+
+  try {
+    document.getElementById("send").innerText = "Sealing...";
+    
+    await addDoc(collection(db, "letters"), {
+      email,
+      message,
+      date,
+      sent: false,
+      createdAt: new Date()
+    });
+
+    displayDate.innerText = date;
+    modalContainer.classList.add("success");
+    
+  } catch (error) {
+    console.error("Error:", error);
+    showToast("The ink ran dry... try again later.");
+    document.getElementById("send").innerText = "Send it later";
+  }
+};
+</script>
+
+</body>
+</html>
